@@ -263,6 +263,7 @@ void HighlighterSet::compile() const
                     []( const Highlighter& hl ) { return hl.expressionPattern(); } );
 
     compiledExpression_ = std::make_shared<MultiRegularExpression>( patterns );
+    compiledMatcher_ = std::shared_ptr<MultiPatternMatcher>( compiledExpression_->createMatcher() );
 }
 
 HighlighterMatchType HighlighterSet::matchLine( const QString& line,
@@ -272,7 +273,7 @@ HighlighterMatchType HighlighterSet::matchLine( const QString& line,
         return HighlighterMatchType::NoMatch;
     }
 
-    if ( !compiledExpression_ ) {
+    if ( !compiledExpression_ || !compiledMatcher_ ) {
         compile();
     }
 
@@ -281,9 +282,8 @@ HighlighterMatchType HighlighterSet::matchLine( const QString& line,
         = simdutf::convert_utf16_to_utf8( reinterpret_cast<const char16_t*>( line.utf16() ),
                                           static_cast<size_t>( line.size() ), utf8Data.data() );
 
-    auto matcher = compiledExpression_->createMatcher();
     klogg::vector<std::pair<RegularExpressionPattern, bool>> matchedPatterns
-        = matcher->match( std::string_view{ utf8Data.data(), resultSize } );
+        = compiledMatcher_->match( std::string_view{ utf8Data.data(), resultSize } );
 
     auto matchType = HighlighterMatchType::NoMatch;
 

@@ -163,6 +163,9 @@ class HighlighterSet {
     friend class HighlighterSetCollection;
 
     mutable std::shared_ptr<MultiRegularExpression> compiledExpression_;
+    // Precompiled matcher reused for every painted line. Rebuilding it per line recompiles
+    // all highlighter regexes (or clones the hyperscan scratch), which makes scrolling slow.
+    mutable std::shared_ptr<MultiPatternMatcher> compiledMatcher_;
 };
 
 struct QuickHighlighter {

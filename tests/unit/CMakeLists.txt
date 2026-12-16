@@ -2,6 +2,7 @@
 add_executable(klogg_tests
     linepositionarray_test.cpp
     patternmatcher_test.cpp
+    highlighterset_test.cpp
     tests_main.cpp
 )
 

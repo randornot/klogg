@@ -55,14 +55,12 @@ class DefaultRegularExpressionMatcher {
 
     MatchedPatterns match( const std::string_view& utf8Data ) const
     {
+        const auto line = QString::fromUtf8( utf8Data.data(), klogg::isize( utf8Data ) );
+
         MatchedPatterns matchedPatterns( regexp_.size(), 0 );
         std::transform( regexp_.cbegin(), regexp_.cend(), matchedPatterns.begin(),
-                        [ utf8Data ]( const auto& regexp ) {
-                            return regexp
-                                .match(
-                                    QString::fromUtf8( utf8Data.data(), klogg::isize( utf8Data ) ) )
-                                .hasMatch();
-                            ;
+                        [ &line ]( const auto& regexp ) {
+                            return regexp.match( line ).hasMatch();
                         } );
 
         return matchedPatterns;
