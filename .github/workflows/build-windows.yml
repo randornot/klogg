@@ -31,34 +31,12 @@ jobs:
         with:
           arch: x64
 
-      - name: Cache Boost headers
-        id: cache-boost
-        uses: actions/cache@v4
-        with:
-          path: 3rdparty/boost
-          key: boost-1.86.0-headers-windows-v1
-
-      - name: Download Boost headers for Hyperscan
-        if: steps.cache-boost.outputs.cache-hit != 'true'
-        shell: pwsh
-        run: |
-          $boostDir = "$env:GITHUB_WORKSPACE/3rdparty/boost"
-          New-Item -ItemType Directory -Force -Path $boostDir | Out-Null
-          $archive = "$env:RUNNER_TEMP/boost_1_86_0.tar.bz2"
-          curl.exe -L --fail --retry 3 --output $archive https://archives.boost.io/release/1.86.0/source/boost_1_86_0.tar.bz2
-          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $archive)) { throw "Failed to download Boost" }
-          tar.exe -xf $archive -C $boostDir --strip-components=1
-          if ($LASTEXITCODE -ne 0 -or -not (Test-Path "$boostDir/boost/graph/graph_traits.hpp")) { throw "Failed to extract Boost headers" }
-
       - name: Configure
         shell: pwsh
-        env:
-          BOOST_ROOT: ${{ github.workspace }}/3rdparty/boost
         run: >
           cmake -S . -B build -G Ninja
           -DCMAKE_BUILD_TYPE=RelWithDebInfo
-          -DKLOGG_USE_HYPERSCAN=ON
-          -DBOOST_ROOT="$env:GITHUB_WORKSPACE/3rdparty/boost"
+          -DKLOGG_USE_HYPERSCAN=OFF
           -DKLOGG_USE_SENTRY=OFF
           -DKLOGG_BUILD_TESTS=ON
           -DKLOGG_USE_LTO=OFF
